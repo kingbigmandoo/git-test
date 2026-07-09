@@ -1,1 +1,6 @@
 Hello Git
+welcome to GitHub >> hello.txt
+echo welcome to GitHub! >> hello.txt
+gitd commit -m 두번째커밋:깃허브환영인사추가
+echo welcome to GitHub
+welcome to GitHub!
