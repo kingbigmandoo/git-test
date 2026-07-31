@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>MODE CODE</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Malgun Gothic', sans-serif; text-decoration: none; color: #000; }
+        body { background: #fff; }
+
+        /* Header */
+        .header { border-bottom: 1px solid #ddd; padding: 15px 40px; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 24px; font-weight: bold; cursor: pointer; }
+        .user-menu { display: flex; align-items: center; gap: 15px; font-size: 13px; }
+        .user-menu span { cursor: pointer; }
+        .user-menu span:hover, .header-nav span:hover { color: #007bff; }
+        .hamburger-btn { background: none; border: none; font-size: 20px; cursor: pointer; }
+        .header-nav { display: flex; gap: 25px; padding-top: 15px; font-weight: bold; font-size: 15px; cursor: pointer; }
+
+        /* 우측 햄버거 메뉴 */
+        .side-menu {
+            position: fixed; top: 0; right: -350px; width: 350px; height: 100%;
+            background: #fff; box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            transition: right 0.3s ease; z-index: 1000; padding: 30px;
+        }
+        .side-menu.active { right: 0; }
+        .close-btn { background: none; border: none; font-size: 22px; cursor: pointer; float: right; }
+        .side-menu h2 { margin-bottom: 30px; }
+        .side-menu ul { list-style: none; }
+        .side-menu ul li { margin-bottom: 20px; font-size: 18px; font-weight: bold; cursor: pointer; }
+
+        /* 페이지 전환용 */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* 1. 메인 페이지 슬라이드 배너 시안 */
+        .main-banner { width: 100%; height: 420px; background: #eee; position: relative; overflow: hidden; }
+        .banner-track { display: flex; width: 300%; height: 100%; transition: transform 0.4s ease-in-out; }
+        .banner-slide { width: 33.333%; height: 100%; flex-shrink: 0; position: relative; }
+        .banner-slide img { width: 100%; height: 100%; object-fit: cover; }
+        .banner-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            background: rgba(0,0,0,0.4); color: #fff; border: none; width: 40px; height: 40px;
+            border-radius: 50%; font-size: 18px; cursor: pointer; z-index: 10;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .banner-prev { left: 20px; }
+        .banner-next { right: 20px; }
+
+        .grid-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 30px 40px; }
+        .grid-item { height: 260px; border-radius: 4px; overflow: hidden; cursor: pointer; }
+        .grid-item img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* 2. 상품 상세 페이지 시안 */
+        .detail-container { display: flex; max-width: 1200px; margin: 40px auto; gap: 50px; padding: 0 20px; }
+        .detail-images { display: flex; gap: 20px; }
+        .thumbnail-list img { width: 70px; height: 70px; object-fit: cover; border-radius: 4px; cursor: pointer; border: 1px solid #ddd; margin-bottom: 10px; }
+        .main-preview img { width: 450px; height: 500px; object-fit: cover; border-radius: 6px; }
+        .product-info { flex: 1; }
+        .price { font-size: 26px; font-weight: bold; margin: 20px 0; }
+        .btn-group { display: flex; gap: 10px; margin-top: 30px; }
+        .btn-cart { flex: 1; padding: 15px; background: #fff; border: 1px solid #000; font-weight: bold; cursor: pointer; }
+        .btn-buy { flex: 1; padding: 15px; background: #000; color: #fff; border: none; font-weight: bold; cursor: pointer; }
+
+        /* 3. 인테리어 커뮤니티 & 핫스팟 시안 */
+        .filter-bar { display: flex; gap: 10px; padding: 15px 40px; border-bottom: 1px solid #eee; }
+        .filter-btn { padding: 6px 12px; background: #fff; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; cursor: pointer; }
+        
+        .interior-container { display: flex; max-width: 950px; margin: 30px auto; padding: 0 20px; gap: 20px; align-items: center; }
+        .interactive-room { position: relative; flex: 1; }
+        .interactive-room img { width: 100%; border-radius: 6px; display: block; }
+        .plus-btn {
+            position: absolute; width: 24px; height: 24px; background: #00a8ff; color: #fff;
+            border: none; border-radius: 50%; font-size: 14px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            z-index: 5;
+        }
+
+        /* 우측 세로 슬라이드 메뉴 */
+        .vertical-slider-panel {
+            width: 90px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+            opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .vertical-slider-panel.active { opacity: 1; visibility: visible; }
+        .v-arrow-btn { background: none; border: none; font-size: 18px; cursor: pointer; color: #666; padding: 4px; }
+        .v-arrow-btn:hover { color: #000; }
+        .v-slider-list {
+            display: flex; flex-direction: column; gap: 12px; max-height: 400px;
+            overflow-y: hidden; scroll-behavior: smooth; padding: 4px 0;
+        }
+        .v-item-card {
+            width: 70px; height: 70px; border-radius: 18px; overflow: hidden; cursor: pointer;
+            border: 2px solid transparent; transition: transform 0.2s, border-color 0.2s; background: #eee; flex-shrink: 0;
+        }
+        .v-item-card:hover { transform: scale(1.05); border-color: #007bff; }
+        .v-item-card img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* 4. 리스트 및 피드형 시안 */
+        .feed-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; padding: 30px 40px; }
+        .feed-card { background: #fff; border-radius: 6px; overflow: hidden; cursor: pointer; }
+        .feed-card img { width: 100%; height: 260px; object-fit: cover; border-radius: 6px; }
+        .feed-user { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 13px; font-weight: bold; }
+        .feed-user img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+        .feed-stats { display: flex; gap: 15px; font-size: 12px; color: #666; }
+    </style>
+</head>
+<body>
+
+    <!-- 공통 헤더 -->
+    <header class="header">
+        <div class="header-top">
+            <h1 class="logo" onclick="switchPage('main')">CODE MODE</h1>
+            <div class="user-menu">
+                <span>로그인</span>
+                <span>회원가입</span>
+                <span onclick="switchPage('cart')">주문조회</span>
+                <span>🔍︎</span>
+                <span onclick="switchPage('cart')">🛒︎ <span></span></span>
+                <span>👤︎</span>
+                <button class="hamburger-btn" id="hamburgerBtn">☰</button>
+            </div>
+        </div>
+        <nav class="header-nav">
+            <span onclick="switchPage('main')">전체보기</span>
+            <span onclick="switchPage('list')">가구</span>
+            <span onclick="switchPage('list')">조명</span>
+            <span onclick="switchPage('list')">패브릭</span>
+            <span onclick="switchPage('list')">데코</span>
+            <span onclick="switchPage('list')">키친</span>
+            <span onclick="switchPage('interior')">인테리어</span>
+        </nav>
+    </header>
+
+    <!-- 우측 햄버거 메뉴 -->
+    <div class="side-menu" id="sideMenu">
+        <button class="close-btn" id="closeBtn">✕</button>
+        <h2>Menu</h2>
+        <ul>
+            <li onclick="switchPage('main'); closeSide();">쇼파</li>
+            <li onclick="switchPage('list'); closeSide();">가구</li>
+            <li onclick="switchPage('list'); closeSide();">조명</li>
+            <li onclick="switchPage('list'); closeSide();">디퓨져</li>
+            <li onclick="switchPage('feed'); closeSide();">커뮤니티</li>
+            <li onclick="switchPage('interior'); closeSide();" style="color: #007bff;">인테리어 핫스팟 시안</li>
+        </ul>
+    </div>
+
+    <!-- [시안 1] 메인 홈페이지 (슬라이드 배너 적용) -->
+    <div id="main-page" class="page active">
+        <div class="main-banner">
+            <button class="banner-btn banner-prev" onclick="moveSlide(-1)">❮</button>
+            <div class="banner-track" id="bannerTrack">
+                <div class="banner-slide">
+                    <img src="./photo/슬라이드1.webp" alt="메인 배너 1">
+                </div>
+                <div class="banner-slide">
+                    <img src="./photo/슬라이드2.webp" alt="메인 배너 2">
+                </div>
+                <div class="banner-slide">
+                    <img src="./photo/슬라이드3.webp" alt="메인 배너 3">
+                </div>
+            </div>
+            <button class="banner-btn banner-next" onclick="moveSlide(1)">❯</button>
+        </div>
+        <div class="grid-container">
+            <div class="grid-item" onclick="switchPage('detail')">
+                <img src="https://picsum.photos/300/260?random=1" alt="상품시안">
+            </div>
+            <div class="grid-item" onclick="switchPage('list')"><img src="https://picsum.photos/300/260?random=2" alt="이미지"></div>
+            <div class="grid-item" onclick="switchPage('list')"><img src="https://picsum.photos/300/260?random=3" alt="이미지"></div>
+            <div class="grid-item" onclick="switchPage('list')"><img src="https://picsum.photos/300/260?random=4" alt="이미지"></div>
+        </div>
+    </div>
+
+    <!-- [시안 2] 상품 상세 페이지 -->
+    <div id="detail-page" class="page">
+        <div class="detail-container">
+            <div class="detail-images">
+                <div class="thumbnail-list">
+                    <img src="https://picsum.photos/70/70?random=1" alt="썸네일">
+                </div>
+                <div class="main-preview">
+                    <img src="https://picsum.photos/450/500?random=1" alt="메인상품">
+                </div>
+            </div>
+            <div class="product-info">
+                <p style="color: #666; font-size: 14px;">Artek</p>
+                <h2 style="margin-top: 5px;">[9월 중순 입고] Trienna Table Oak 트리에나 테이블</h2>
+                <p style="color: #888; font-size: 13px; margin-top: 5px;">리뷰 2 | ★ 5.0</p>
+                <div class="price">2,000,000원</div>
+                
+                <div style="margin: 20px 0; border-top: 1px solid #eee; border-bottom: 1px solid #eee; padding: 15px 0;">
+                    총 상품금액(수량): <strong>2,000,000원 (1개)</strong>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn-cart" onclick="switchPage('cart')">장바구니 담기</button>
+                    <button class="btn-buy" onclick="switchPage('checkout')">바로구매</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- [시안 3] 인테리어 핫스팟 및 세로 슬라이딩 페이지 -->
+    <div id="interior-page" class="page">
+        <div class="filter-bar">
+            <button class="filter-btn">정렬 ▼</button>
+            <button class="filter-btn">주거형태 ▼</button>
+            <button class="filter-btn">공간 ▼</button>
+            <button class="filter-btn">스타일 ▼</button>
+            <button class="filter-btn">브랜드 ▼</button>
+        </div>
+
+        <div class="interior-container">
+            <div class="interactive-room">
+                <img src="https://picsum.photos/800/500?random=10" alt="인테리어룸">
+                <!-- 파란색 플러스 버튼 -->
+                <button class="plus-btn" style="top: 55%; left: 45%;" onclick="toggleVerticalPanel()">+</button>
+                <button class="plus-btn" style="top: 60%; left: 70%;" onclick="toggleVerticalPanel()">+</button>
+                <button class="plus-btn" style="top: 20%; left: 30%;" onclick="toggleVerticalPanel()">+</button>
+                <button class="plus-btn" style="top: 10%; left: 57%;" onclick="toggleVerticalPanel()">+</button>
+            </div>
+
+            <!-- 우측 세로 슬라이드 패널 -->
+            <div class="vertical-slider-panel" id="verticalSliderPanel">
+                <button class="v-arrow-btn" onclick="scrollVertical(-1)">▲</button>
+                <div class="v-slider-list" id="vSliderList">
+                    <div class="v-item-card" onclick="switchPage('checkout')">
+                        <img src="https://picsum.photos/70/70?random=1" alt="상품 1">
+                    </div>
+                    <div class="v-item-card" onclick="switchPage('checkout')">
+                        <img src="https://picsum.photos/70/70?random=2" alt="상품 2">
+                    </div>
+                    <div class="v-item-card" onclick="switchPage('checkout')">
+                        <img src="https://picsum.photos/70/70?random=3" alt="상품 3">
+                    </div>
+                    <div class="v-item-card" onclick="switchPage('checkout')">
+                        <img src="https://picsum.photos/70/70?random=4" alt="상품 4">
+                    </div>
+                    <div class="v-item-card" onclick="switchPage('checkout')">
+                        <img src="https://picsum.photos/70/70?random=5" alt="상품 5">
+                    </div>
+                </div>
+                <button class="v-arrow-btn" onclick="scrollVertical(1)">▼</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- [시안 4] 커뮤니티 피드형 리스트 페이지 -->
+    <div id="feed-page" class="page">
+        <div class="filter-bar">
+            <button class="filter-btn">정렬 ▼</button>
+            <button class="filter-btn">주거형태 ▼</button>
+            <button class="filter-btn">공간 ▼</button>
+            <button class="filter-btn">스타일 ▼</button>
+            <button class="filter-btn">브랜드 ▼</button>
+        </div>
+        <div class="feed-container">
+            <div class="feed-card" onclick="switchPage('interior')">
+                <img src="https://picsum.photos/300/260?random=10" alt="피드이미지">
+                <div class="feed-user">
+                    <img src="https://picsum.photos/30/30?random=50" alt="프로필">
+                    <span>@blue_minayy</span>
+                </div>
+                <div class="feed-stats">
+                    <span>❤️ 474</span>
+                    <span>📁 1.6K</span>
+                    <span>💬 30</span>
+                </div>
+            </div>
+            <div class="feed-card" onclick="switchPage('interior')"><img src="https://picsum.photos/300/260?random=11"><div class="feed-user"><img src="https://picsum.photos/30/30?random=50"><span>@blue_minayy</span></div><div class="feed-stats"><span>❤️ 474</span><span>📁 1.6K</span><span>💬 30</span></div></div>
+            <div class="feed-card" onclick="switchPage('interior')"><img src="https://picsum.photos/300/260?random=12"><div class="feed-user"><img src="https://picsum.photos/30/30?random=50"><span>@blue_minayy</span></div><div class="feed-stats"><span>❤️ 474</span><span>📁 1.6K</span><span>💬 30</span></div></div>
+            <div class="feed-card" onclick="switchPage('interior')"><img src="https://picsum.photos/300/260?random=13"><div class="feed-user"><img src="https://picsum.photos/30/30?random=50"><span>@blue_minayy</span></div><div class="feed-stats"><span>❤️ 474</span><span>📁 1.6K</span><span>💬 30</span></div></div>
+            <div class="feed-card" onclick="switchPage('interior')"><img src="https://picsum.photos/300/260?random=11"><div class="feed-user"><img src="https://picsum.photos/30/30?random=50"><span>@blue_minayy</span></div><div class="feed-stats"><span>❤️ 474</span><span>📁 1.6K</span><span>💬 30</span></div></div>
+            <div class="feed-card" onclick="switchPage('interior')"><img src="https://picsum.photos/300/260?random=12"><div class="feed-user"><img src="https://picsum.photos/30/30?random=50"><span>@blue_minayy</span></div><div class="feed-stats"><span>❤️ 474</span><span>📁 1.6K</span><span>💬 30</span></div></div>
+            <div class="feed-card" onclick="switchPage('interior')"><img src="https://picsum.photos/300/260?random=13"><div class="feed-user"><img src="https://picsum.photos/30/30?random=50"><span>@blue_minayy</span></div><div class="feed-stats"><span>❤️ 474</span><span>📁 1.6K</span><span>💬 30</span></div></div>
+            <div class="feed-card" onclick="switchPage('interior')"><img src="https://picsum.photos/300/260?random=13"><div class="feed-user"><img src="https://picsum.photos/30/30?random=50"><span>@blue_minayy</span></div><div class="feed-stats"><span>❤️ 474</span><span>📁 1.6K</span><span>💬 30</span></div></div>
+        </div>
+    </div>
+
+    <!-- [시안 5] 상품 리스트/조명 목록 페이지 -->
+    <div id="list-page" class="page">
+        <div class="filter-bar">
+            <button class="filter-btn">정렬 ▼</button>
+            <button class="filter-btn">가격대 ▼</button>
+            <button class="filter-btn">색상 ▼</button>
+            <button class="filter-btn">무드 ▼</button>
+            <button class="filter-btn">브랜드 ▼</button>
+        </div>
+        <div class="grid-container">
+            <div class="grid-item" style="height:auto;" onclick="switchPage('detail')">
+                <img src="https://picsum.photos/300/260?random=20" style="height:220px;">
+                <p style="font-size:12px; color:#666; margin-top:8px;">Brand</p>
+                <p style="font-size:14px; font-weight:bold;">따스한 조명</p>
+                <p style="font-size:14px; margin-top:4px;"><span style="color:#007bff; font-weight:bold;">30%</span> <span style="font-weight:bold;">69,900원</span> <span style="text-decoration:line-through; color:#999; font-size:12px;">69,900원</span></p>
+                <p style="font-size:12px; color:#666; margin-top:4px;">★ 4.5 (180)</p>
+            </div>
+            <div class="grid-item" style="height:auto;" onclick="switchPage('detail')"><img src="https://picsum.photos/300/260?random=21" style="height:220px;"><p style="font-size:12px; color:#666; margin-top:8px;">Brand</p><p style="font-size:14px; font-weight:bold;">따스한 조명</p><p style="font-size:14px; margin-top:4px;"><span style="color:#007bff; font-weight:bold;">30%</span> <span style="font-weight:bold;">69,900원</span></p><p style="font-size:12px; color:#666; margin-top:4px;">★ 4.5 (180)</p></div>
+            <div class="grid-item" style="height:auto;" onclick="switchPage('detail')"><img src="https://picsum.photos/300/260?random=22" style="height:220px;"><p style="font-size:12px; color:#666; margin-top:8px;">Brand</p><p style="font-size:14px; font-weight:bold;">따스한 조명</p><p style="font-size:14px; margin-top:4px;"><span style="color:#007bff; font-weight:bold;">30%</span> <span style="font-weight:bold;">69,900원</span></p><p style="font-size:12px; color:#666; margin-top:4px;">★ 4.5 (180)</p></div>
+            <div class="grid-item" style="height:auto;" onclick="switchPage('detail')"><img src="https://picsum.photos/300/260?random=23" style="height:220px;"><p style="font-size:12px; color:#666; margin-top:8px;">Brand</p><p style="font-size:14px; font-weight:bold;">따스한 조명</p><p style="font-size:14px; margin-top:4px;"><span style="color:#007bff; font-weight:bold;">30%</span> <span style="font-weight:bold;">69,900원</span></p><p style="font-size:12px; color:#666; margin-top:4px;">★ 4.5 (180)</p></div>
+            <div class="grid-item" style="height:auto;" onclick="switchPage('detail')"><img src="https://picsum.photos/300/260?random=24" style="height:220px;"><p style="font-size:12px; color:#666; margin-top:8px;">Brand</p><p style="font-size:14px; font-weight:bold;">따스한 조명</p><p style="font-size:14px; margin-top:4px;"><span style="color:#007bff; font-weight:bold;">30%</span> <span style="font-weight:bold;">69,900원</span></p><p style="font-size:12px; color:#666; margin-top:4px;">★ 4.5 (180)</p></div>
+            <div class="grid-item" style="height:auto;" onclick="switchPage('detail')"><img src="https://picsum.photos/300/260?random=25" style="height:220px;"><p style="font-size:12px; color:#666; margin-top:8px;">Brand</p><p style="font-size:14px; font-weight:bold;">따스한 조명</p><p style="font-size:14px; margin-top:4px;"><span style="color:#007bff; font-weight:bold;">30%</span> <span style="font-weight:bold;">69,900원</span></p><p style="font-size:12px; color:#666; margin-top:4px;">★ 4.5 (180)</p></div>
+            <div class="grid-item" style="height:auto;" onclick="switchPage('detail')"><img src="https://picsum.photos/300/260?random=26" style="height:220px;"><p style="font-size:12px; color:#666; margin-top:8px;">Brand</p><p style="font-size:14px; font-weight:bold;">따스한 조명</p><p style="font-size:14px; margin-top:4px;"><span style="color:#007bff; font-weight:bold;">30%</span> <span style="font-weight:bold;">69,900원</span></p><p style="font-size:12px; color:#666; margin-top:4px;">★ 4.5 (180)</p></div>
+            <div class="grid-item" style="height:auto;" onclick="switchPage('detail')"><img src="https://picsum.photos/300/260?random=27" style="height:220px;"><p style="font-size:12px; color:#666; margin-top:8px;">Brand</p><p style="font-size:14px; font-weight:bold;">따스한 조명</p><p style="font-size:14px; margin-top:4px;"><span style="color:#007bff; font-weight:bold;">30%</span> <span style="font-weight:bold;">69,900원</span></p><p style="font-size:12px; color:#666; margin-top:4px;">★ 4.5 (180)</p></div>
+        </div>
+    </div>
+
+    <!-- 장바구니 페이지 -->
+    <div id="cart-page" class="page">
+        <div style="max-width: 800px; margin: 40px auto; padding: 0 20px;">
+            <h2>장바구니</h2>
+            <div style="border: 1px solid #ddd; padding: 25px; margin-top: 20px; border-radius: 6px;">
+                <p><strong>[9월 중순 입고] Trienna Table Oak 트리에나 테이블</strong> 상품이 장바구니에 담겼습니다.</p>
+                <p style="margin-top: 10px; font-size: 18px; font-weight: bold;">상품금액: 2,000,000원</p>
+                <div style="margin-top: 25px; text-align: right;">
+                    <button onclick="switchPage('checkout')" style="padding: 12px 25px; background: #000; color: #fff; border-radius: 4px; font-weight: bold; border:none; cursor:pointer;">주문하기로 이동</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 결제 페이지 -->
+    <div id="checkout-page" class="page">
+        <div style="max-width: 800px; margin: 40px auto; padding: 0 20px;">
+            <h2>주문 / 결제</h2>
+            <div style="border: 1px solid #ddd; padding: 25px; margin-top: 20px; border-radius: 6px;">
+                <h3>결제 예정 금액</h3>
+                <p style="font-size: 22px; font-weight: bold; margin: 15px 0; color: #007bff;">2,000,000원</p>
+                <button style="width: 100%; margin-top: 20px; padding: 15px; background: #000; color: #fff; border: none; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer;" onclick="alert('결제가 정상적으로 완료되었습니다!')">최종 결제하기</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 페이지 전환 스크립트
+        function switchPage(pageName) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(p => p.classList.remove('active'));
+            
+            const target = document.getElementById(pageName + '-page');
+            if (target) {
+                target.classList.add('active');
+                window.scrollTo(0, 0);
+            }
+        }
+
+        // 우측 햄버거 메뉴 동작
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const sideMenu = document.getElementById('sideMenu');
+        const closeBtn = document.getElementById('closeBtn');
+
+        hamburgerBtn.addEventListener('click', () => { sideMenu.classList.add('active'); });
+        closeBtn.addEventListener('click', () => { closeSide(); });
+        function closeSide() { sideMenu.classList.remove('active'); }
+
+        // 인테리어 우측 세로 슬라이드 토글
+        function toggleVerticalPanel() {
+            const panel = document.getElementById('verticalSliderPanel');
+            panel.classList.toggle('active');
+        }
+
+        // 세로 슬라이드 위/아래 스크롤
+        function scrollVertical(direction) {
+            const list = document.getElementById('vSliderList');
+            list.scrollTop += direction * 82;
+        }
+
+        // 메인 배너 슬라이드 동작
+        let currentSlide = 0;
+        const totalSlides = 3;
+        const bannerTrack = document.getElementById('bannerTrack');
+
+        function moveSlide(direction) {
+            currentSlide = (currentSlide + direction + totalSlides) % totalSlides;
+            bannerTrack.style.transform = `translateX(-${currentSlide * 33.333}%)`;
+        }
+
+        // 자동 슬라이드 (4초 간격)
+        setInterval(() => {
+            moveSlide(1);
+        }, 4000);
+    </script>
+</body>
+</html>
