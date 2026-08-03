@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>MODE CODE</title>
+    <!-- 외부 CSS 불러오기 -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- 공통 헤더 -->
+    <header class="header">
+        <div class="header-top">
+            <h1 class="logo" onclick="switchPage('main')">CODE MODE</h1>
+            <div class="user-menu">
+                <span>로그인</span>
+                <span>회원가입</span>
+                <span onclick="switchPage('cart')">주문조회</span>
+                <span>🔍︎</span>
+                <span onclick="switchPage('cart')">🛒︎ <span></span></span>
+                <span>👤︎</span>
+                <button class="hamburger-btn" id="hamburgerBtn">☰</button>
+            </div>
+        </div>
+        <nav class="header-nav">
+            <span onclick="switchPage('main')">전체보기</span>
+            <span onclick="switchPage('list')">가구</span>
+            <span onclick="switchPage('list')">조명</span>
+            <span onclick="switchPage('list')">패브릭</span>
+            <span onclick="switchPage('list')">데코</span>
+            <span onclick="switchPage('list')">키친</span>
+            <span onclick="switchPage('interior')">인테리어</span>
+        </nav>
+    </header>
+
+    <!-- 우측 햄버거 메뉴 -->
+    <div class="side-menu" id="sideMenu">
+        <button class="close-btn" id="closeBtn">✕</button>
+        <h2>Menu</h2>
+        <ul>
+            <li onclick="switchPage('main'); closeSide();">쇼파</li>
+            <li onclick="switchPage('list'); closeSide();">가구</li>
+            <li onclick="switchPage('list'); closeSide();">조명</li>
+            <li onclick="switchPage('list'); closeSide();">디퓨져</li>
+            <li onclick="switchPage('feed'); closeSide();">커뮤니티</li>
+            <li onclick="switchPage('interior'); closeSide();" style="color: #007bff;">인테리어 핫스팟 시안</li>
+        </ul>
+    </div>
+
+    <!-- [1] 메인 페이지 -->
+    <div id="main-page" class="page active">
+        <div class="main-banner">
+            <button class="banner-btn banner-prev" onclick="moveSlide(-1)">❮</button>
+            <div class="banner-track" id="bannerTrack">
+                <div class="banner-slide">
+                    <img src="{{ url_for('static', filename='photo/슬라이드1.webp') }}" alt="메인 배너 1">
+                </div>
+                <div class="banner-slide">
+                    <img src="{{ url_for('static', filename='photo/슬라이드2.webp') }}" alt="메인 배너 2">
+                </div>
+                <div class="banner-slide">
+                    <img src="{{ url_for('static', filename='photo/슬라이드3.webp') }}" alt="메인 배너 3">
+                </div>
+            </div>
+            <button class="banner-btn banner-next" onclick="moveSlide(1)">❯</button>
+        </div>
+        <!-- 메인 페이지 그리드 (이케아 대표 데이터 4개 동적 표시) -->
+        <div class="grid-container" id="main-grid-container">
+            <p style="grid-column: 1/-1; text-align: center; padding: 50px;">상품 데이터를 불러오는 중...</p>
+        </div>
+    </div>
+
+    <!-- [2] 상품 상세 페이지 -->
+    <div id="detail-page" class="page">
+        <div class="detail-container">
+            <div class="detail-images">
+                <div class="thumbnail-list" id="detail-thumbnails">
+                    <!-- 상세 썸네일 동적 생성 -->
+                </div>
+                <div class="main-preview">
+                    <img id="detail-main-img" src="" alt="메인상품" referrerpolicy="no-referrer">
+                </div>
+            </div>
+            <div class="product-info">
+                <p id="detail-brand" style="color: #666; font-size: 14px;">IKEA</p>
+                <h2 id="detail-title" style="margin-top: 5px;">상품명</h2>
+                <p id="detail-rating" style="color: #888; font-size: 13px; margin-top: 5px;">★ 5.0</p>
+                <div class="price" id="detail-price">0원</div>
+                
+                <div style="margin: 20px 0; border-top: 1px solid #eee; border-bottom: 1px solid #eee; padding: 15px 0;">
+                    총 상품금액(수량): <strong id="detail-total-price">0원 (1개)</strong>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn-cart" onclick="switchPage('cart')">장바구니 담기</button>
+                    <button class="btn-buy" onclick="switchPage('checkout')">바로구매</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- [3] 인테리어 핫스팟 페이지 -->
+    <div id="interior-page" class="page">
+        <div class="filter-bar">
+            <button class="filter-btn">정렬 ▼</button>
+            <button class="filter-btn">주거형태 ▼</button>
+            <button class="filter-btn">공간 ▼</button>
+            <button class="filter-btn">스타일 ▼</button>
+            <button class="filter-btn">브랜드 ▼</button>
+        </div>
+
+        <div class="interior-container">
+            <div class="interactive-room">
+                <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=800&q=80" alt="인테리어룸">
+                <button class="plus-btn" style="top: 55%; left: 45%;" onclick="toggleVerticalPanel()">+</button>
+                <button class="plus-btn" style="top: 60%; left: 70%;" onclick="toggleVerticalPanel()">+</button>
+                <button class="plus-btn" style="top: 20%; left: 30%;" onclick="toggleVerticalPanel()">+</button>
+                <button class="plus-btn" style="top: 10%; left: 57%;" onclick="toggleVerticalPanel()">+</button>
+            </div>
+
+            <div class="vertical-slider-panel" id="verticalSliderPanel">
+                <button class="v-arrow-btn" onclick="scrollVertical(-1)">▲</button>
+                <div class="v-slider-list" id="vSliderList">
+                    <!-- 이케아 미니 상품 카드가 동적으로 채워집니다 -->
+                </div>
+                <button class="v-arrow-btn" onclick="scrollVertical(1)">▼</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- [4] 커뮤니티 피드 페이지 -->
+    <div id="feed-page" class="page">
+        <div class="filter-bar">
+            <button class="filter-btn">정렬 ▼</button>
+            <button class="filter-btn">주거형태 ▼</button>
+            <button class="filter-btn">공간 ▼</button>
+            <button class="filter-btn">스타일 ▼</button>
+            <button class="filter-btn">브랜드 ▼</button>
+        </div>
+        <div class="feed-container">
+            <div class="feed-card" onclick="switchPage('interior')">
+                <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=600&q=80" alt="피드이미지">
+                <div class="feed-user">
+                    <span>@ikea_lover</span>
+                </div>
+                <div class="feed-stats">
+                    <span>❤️ 474</span>
+                    <span>📁 1.6K</span>
+                    <span>💬 30</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- [5] 이케아 상품 리스트 페이지 (이케아 CSV/XLSX DB 데이터 불러오는 핵심 영역) -->
+    <div id="list-page" class="page">
+        <div class="filter-bar">
+            <button class="filter-btn">정렬 ▼</button>
+            <button class="filter-btn">가격대 ▼</button>
+            <button class="filter-btn">색상 ▼</button>
+            <button class="filter-btn">무드 ▼</button>
+            <button class="filter-btn">브랜드 ▼</button>
+        </div>
+        <!-- 기존 랜덤 이미지 대신 이케아 상품들이 동적으로 들어가는 컨테이너 -->
+        <div class="grid-container" id="ikea-products-container">
+            <p style="grid-column: 1/-1; text-align: center; padding: 50px;">이케아 상품 데이터를 로딩 중입니다...</p>
+        </div>
+    </div>
+
+    <!-- [6] 장바구니 페이지 -->
+    <div id="cart-page" class="page">
+        <div style="max-width: 800px; margin: 40px auto; padding: 0 20px;">
+            <h2>장바구니</h2>
+            <div style="border: 1px solid #ddd; padding: 25px; margin-top: 20px; border-radius: 6px;">
+                <p id="cart-item-title">장바구니가 비어 있습니다.</p>
+                <p style="margin-top: 10px; font-size: 18px; font-weight: bold;" id="cart-item-price">0원</p>
+                <div style="margin-top: 25px; text-align: right;">
+                    <button onclick="switchPage('checkout')" style="padding: 12px 25px; background: #000; color: #fff; border-radius: 4px; font-weight: bold; border:none; cursor:pointer;">주문하기로 이동</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- [7] 결제 페이지 -->
+    <div id="checkout-page" class="page">
+        <div style="max-width: 800px; margin: 40px auto; padding: 0 20px;">
+            <h2>주문 / 결제</h2>
+            <div style="border: 1px solid #ddd; padding: 25px; margin-top: 20px; border-radius: 6px;">
+                <h3>결제 예정 금액</h3>
+                <p style="font-size: 22px; font-weight: bold; margin: 15px 0; color: #007bff;" id="checkout-total-price">0원</p>
+                <button style="width: 100%; margin-top: 20px; padding: 15px; background: #000; color: #fff; border: none; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer;" onclick="alert('결제가 정상적으로 완료되었습니다!')">최종 결제하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 외부 JS 불러오기 -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    <!-- 이케아 DB 불러오는 스크립트 -->
+    <script>
+        // 전역 상품 데이터 저장소
+        let ikeaProducts = [];
+
+        // 로드 실패 시 노출할 대체 이미지
+        const DEFAULT_IMG = 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500';
+
+        // 1. 백엔드(app.py)에서 이케아 상품 DB 가져오기
+        async function fetchIkeaProducts() {
+            try {
+                const response = await fetch('/api/products');
+                if (!response.ok) throw new Error("데이터 수집 실패");
+                
+                ikeaProducts = await response.json();
+                
+                // 데이터 받아온 후 화면 렌더링
+                renderIkeaList();
+                renderMainGrid();
+                renderVerticalSlider();
+            } catch (error) {
+                console.error("이케아 DB 연결 오류:", error);
+                document.getElementById('ikea-products-container').innerHTML = 
+                    `<p style="grid-column: 1/-1; text-align: center; color: red; padding: 50px;">
+                        이케아 상품 데이터를 불러오는데 실패했습니다.<br>app.py의 /api/products 경로 및 CSV/XLSX 파일 위치를 확인해주세요.
+                     </p>`;
+            }
+        }
+
+        // 2. 이케아 상품 목록(list-page) 렌더링
+        function renderIkeaList() {
+            const container = document.getElementById('ikea-products-container');
+            if (!ikeaProducts || ikeaProducts.length === 0) {
+                container.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 50px;">등록된 이케아 상품이 없습니다.</p>';
+                return;
+            }
+
+            container.innerHTML = ikeaProducts.map((item, index) => {
+                const imgUrl = item.thumbnail_url || item.image_url || item.img || item.image || DEFAULT_IMG;
+                const name = item.product_name || item.name || item.title || '이케아 상품';
+                const price = item.price ? Number(item.price).toLocaleString() : '가격 정보 없음';
+                const brand = item.brand || 'IKEA';
+
+                return `
+                    <div class="grid-item" style="height:auto;" onclick="openProductDetail(${index})">
+                        <img src="${imgUrl}" style="height:220px; width:100%; object-fit:cover;" alt="${name}" referrerpolicy="no-referrer" onerror="this.src='${DEFAULT_IMG}'">
+                        <p style="font-size:12px; color:#666; margin-top:8px;">${brand}</p>
+                        <p style="font-size:14px; font-weight:bold; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${name}</p>
+                        <p style="font-size:14px; margin-top:4px;">
+                            <span style="font-weight:bold; color:#007bff;">${price}원</span>
+                        </p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 3. 메인 페이지 그리드 렌더링
+        function renderMainGrid() {
+            const container = document.getElementById('main-grid-container');
+            if (!ikeaProducts || ikeaProducts.length === 0) return;
+
+            const top4 = ikeaProducts.slice(0, 4);
+            container.innerHTML = top4.map((item, index) => {
+                const imgUrl = item.thumbnail_url || item.image_url || item.img || item.image || DEFAULT_IMG;
+                return `
+                    <div class="grid-item" onclick="openProductDetail(${index})">
+                        <img src="${imgUrl}" alt="상품시안" referrerpolicy="no-referrer" onerror="this.src='${DEFAULT_IMG}'">
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 4. 인테리어 우측 세로 슬라이드 렌더링
+        function renderVerticalSlider() {
+            const container = document.getElementById('vSliderList');
+            if (!container || !ikeaProducts || ikeaProducts.length === 0) return;
+
+            container.innerHTML = ikeaProducts.slice(0, 10).map((item, index) => {
+                const imgUrl = item.thumbnail_url || item.image_url || item.img || item.image || DEFAULT_IMG;
+                return `
+                    <div class="v-item-card" onclick="openProductDetail(${index})">
+                        <img src="${imgUrl}" alt="상품 ${index + 1}" referrerpolicy="no-referrer" onerror="this.src='${DEFAULT_IMG}'">
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 5. 상품 상세 페이지 연결 (ERR_CONNECTION_CLOSED 원인 수정 완료)
+        function openProductDetail(index) {
+            const item = ikeaProducts[index];
+            if (!item) return;
+
+            const imgUrl = item.thumbnail_url || item.image_url || item.img || item.image || DEFAULT_IMG;
+            const name = item.product_name || item.name || item.title || '이케아 상품';
+            const price = item.price ? Number(item.price).toLocaleString() : '0';
+            const brand = item.brand || 'IKEA';
+
+            // 메인 이미지 적용
+            const mainImgElem = document.getElementById('detail-main-img');
+            mainImgElem.src = imgUrl;
+            mainImgElem.onerror = () => { mainImgElem.src = DEFAULT_IMG; };
+
+            // 썸네일 및 텍스트 정보 적용
+            document.getElementById('detail-thumbnails').innerHTML = `<img src="${imgUrl}" alt="썸네일" referrerpolicy="no-referrer" onerror="this.src='${DEFAULT_IMG}'">`;
+            document.getElementById('detail-brand').innerText = brand;
+            document.getElementById('detail-title').innerText = name;
+            document.getElementById('detail-price').innerText = `${price}원`;
+            document.getElementById('detail-total-price').innerText = `${price}원 (1개)`;
+
+            // 장바구니/결제 정보 미리 세팅
+            document.getElementById('cart-item-title').innerText = `${name} 상품이 장바구니에 담겼습니다.`;
+            document.getElementById('cart-item-price').innerText = `상품금액: ${price}원`;
+            document.getElementById('checkout-total-price').innerText = `${price}원`;
+
+            switchPage('detail');
+        }
+
+        // 페이지 로드 시 이케아 DB 로딩 실행
+        window.addEventListener('DOMContentLoaded', fetchIkeaProducts);
+    </script>
+</body>
+</html>
